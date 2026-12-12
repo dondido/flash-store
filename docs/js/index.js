@@ -1,17 +1,61 @@
 const { pathname } = window.location;
-await navigator.serviceWorker.register('../../sw.js');
+const gamePath = `${pathname}/game.swf`;
+const gameResponsePromise = fetch(gamePath);
+navigator.serviceWorker.register('../../sw.js');
+const $playground = document.querySelector('.playground');
+const player = window.RufflePlayer.newest().createPlayer();
+$playground.prepend(player);
+console.time('load ruffle');
+
+
+const loadRuffle = async () => {
+    try {
+        console.log(11111, 'Loading Ruffle...', window.RufflePlayer.newest);
+        
+        
+        console.timeEnd('1111 load ruffle');
+        console.log('1111 load wasm', new Date().toISOString());
+        console.time('1111 load wasm');
+        await gameResponsePromise;
+        /* await player.load({
+            url: `${pathname}/game.swf`,
+            autoplay: 'on',
+            contextMenu: 'rightClickOnly',
+            warnOnUnsupportedContent: false,
+            unmuteOverlay: 'hidden'
+        }); */
+        console.log('1111 load wasm', new Date().toISOString());
+        await player.load({
+            url: gamePath,
+            autoplay: 'on',
+            contextMenu: 'rightClickOnly',
+            warnOnUnsupportedContent: false,
+            unmuteOverlay: 'hidden'
+        });
+        console.timeEnd('1111 load wasm');
+        console.timeEnd('1111 Total')
+        //debugger;
+        document.body.classList.add('game-loaded');
+    } catch (err) {
+        alert(`Failed to load Ruffle player. ${err.message}`);
+    }
+}
+console.log('1111 RufflePlayer', window.RufflePlayer);
+if (window.RufflePlayer) {
+    loadRuffle();
+    // document.body.classList.add('game-loaded');
+} else {
+    console.log('1111 load ruffle', new Date().toISOString());
+    console.time('1111 load ruffle');
+    //document.getElementById('ruffle').addEventListener('load', loadRuffle, { once: true });
+}
 const response = await fetch(`${pathname}game.json`);
 const { controls, scale } = response.status === 200 ? await response.json?.() : {};
-window.RufflePlayer = window.RufflePlayer || {};
-const $playground = document.querySelector('.playground');
 const $buttonInstall = document.querySelector('.button-install');
 const $buttonPause = document.querySelector('.button-pause');
 const $buttonMute = document.querySelector('.button-mute');
 const $buttonFullscreen = document.querySelector('.button-fullscreen');
 const $controls = document.querySelector('.controls');
-const ruffle = window.RufflePlayer.newest();
-const player = ruffle.createPlayer();
-const gamePath = `${pathname}/game.swf`;
 const isWebview = /(android.*(; wv))/gi.test(navigator.userAgent);
 const exitFullscreen = () => {
     if (document.exitFullscreen && document.fullscreenElement) {
@@ -20,25 +64,6 @@ const exitFullscreen = () => {
     }
 };
 let deferredPrompt;
-const handleHashChange = () => {
-    if (location.hash === '#play') {
-        $playground.prepend(player);
-        player.load(gamePath);
-    }
-    else {
-        player.remove();
-        exitFullscreen();
-    }
-};
-player.config = {
-    autoplay: 'on',
-    contextMenu: 'rightClickOnly',
-    warnOnUnsupportedContent: false,
-    unmuteOverlay: 'hidden'
-};
-addEventListener('hashchange', handleHashChange);
-handleHashChange();
-fetch(gamePath);
 $buttonPause.addEventListener('click', () => {
     player[$buttonPause.classList.toggle('active') ? 'pause' : 'play']();
 });
@@ -80,28 +105,20 @@ if (controls?.length) {
         currentTarget.classList.toggle('hide-gamepad');
     }
     const gamepad = Object.groupBy(controls, ({ type }) => type);
-    const triggerKeyboardEvent = (keyState) => (direction) => {
-        const joystickControl = gamepad.joystick?.[0];
-        const code = joystickControl?.mappings?.[direction];
-        if (!code) return;
-        const event = typeof code === 'string' ? { code, key: code.replace('Key', '') } : code;
-        player.focus();
-        window.dispatchEvent(new KeyboardEvent(keyState, event));
-    };
-    
+
     // Native Gamepad API support - lazy load on connection
     let gamepadCleanup = null;
     let initGamepadHandler = null;
-    
+
     // Listen for gamepad connection
     window.addEventListener('gamepadconnected', async (event) => {
         initGamepadHandler ||= (await import('./gamepad-handler.js')).initGamepadHandler;
         gamepadCleanup = initGamepadHandler(event, player, gamepad);
     });
-    
+
     // Cleanup on disconnection of all gamepads
     window.addEventListener('gamepaddisconnected', gamepadCleanup);
-    
+
     gamepad.joystick?.forEach((control) => {
         const { mappings, dataset = { mode: 'fixed' } } = control;
         const triggerJoystickKeyboardEvent = (keyState) => (direction) => {
@@ -154,8 +171,8 @@ $buttonInstall.addEventListener('click', async (event) => {
     }
     event.preventDefault();
     if (!deferredPrompt) {
-      // The deferred prompt isn't available.
-      return;
+        // The deferred prompt isn't available.
+        return;
     }
     // Show the install prompt.
     deferredPrompt.prompt();

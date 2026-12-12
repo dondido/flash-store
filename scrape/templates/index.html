@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html>
+
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width">
@@ -17,40 +18,39 @@
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-YK2XK0Y6DY"></script>
     <script>
         window.dataLayer = window.dataLayer || [];
-        function gtag(){dataLayer.push(arguments);}
+        function gtag() { dataLayer.push(arguments); }
         gtag('js', new Date());
         gtag('config', 'G-YK2XK0Y6DY');
     </script>
-    <style>
-        #play:before {
-            background-image: url(./poster.jpg)
-        }
-    </style>
 </head>
-<body id="play">
+
+<body>
     <main>
         <div class="content">
             <h1>${title}</h1>
-            <video disableremoteplayback loop muted autoplay poster="./poster.jpg"><source src="./video.mp4" type="video/mp4"></video>
+            <video disableremoteplayback loop muted autoplay poster="./poster.jpg">
+                <source src="./video.mp4" type="video/mp4">
+            </video>
+            <p class="description">${description}</p>
+            <div class="app-footer">
+                <div class="added-on">${addedOn}</div>
+            </div>
         </div>
         <div class="playground" style="--w: ${w}; --h: ${h};"></div>
-        <div class="game-menu">
-            <a class="button-install" type="button" title="Install" id="install" href="./install"><span>Install</span></a>
-            <a class="button-play" href="#play" title="Play"><span>Play</span></a>
-            <a class="button-rate" target="_blank" href="https://play.google.com/store/apps/details?id=io.dondido.flashgameemulator" title="Rate"  rel="external"><span>Rate</span></a>
-        </div>
         <div class="controls">
+            <button class="menu-button button-play" title="Play" aria-label="Play"></button>
+            <button class="menu-button button-install" type="button" id="install" title="Install"
+                aria-label="Install"></button>
+            <button class="menu-button button-rate" title="Rate" aria-label="Rate" rel="external"></button>
             <button type="button" class="menu-button button-pause"></button>
             <button type="button" class="menu-button button-fullscreen"></button>
             <button type="button" class="menu-button button-mute"></button>
         </div>
-        <p class="description">${description}</p>
-        <div class="app-footer">
-            <div class="added-on">${addedOn}</div>
-        </div>
     </main>
     <script type="module" src="../../js/virtual-joystick.js"></script>
-    <script src="../../js/ruffle.js"></script>
+    <script>console.time('1111 Total')</script>
+    <script src="../../js/ruffle.js" id="ruffle"></script>
     <script type="module" src="../../js/index.js"></script>
 </body>
+
 </html>

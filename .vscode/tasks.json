@@ -1,0 +1,16 @@
+{
+	"version": "2.0.0",
+	"tasks": [
+		{
+			"label": "Lint docs/js/index.js",
+			"type": "shell",
+			"command": "npx",
+			"args": [
+				"eslint",
+				"docs/js/index.js"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		}
+	]
+}
